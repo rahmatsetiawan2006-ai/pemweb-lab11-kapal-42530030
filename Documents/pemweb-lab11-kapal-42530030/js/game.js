@@ -7,6 +7,7 @@ const botHpEl = document.querySelector('#bot-hp');
 const turnStatusEl = document.querySelector('#turn-indicator');
 const battleLogEl = document.querySelector('#battle-log');
 const resultModalEl = document.querySelector('#result-modal');
+const accuracyEl = document.querySelector('#accuracy-stat');
 
 // Konfigurasi Armada Kapal (Array of Objects ES6+)
 const FLEET_CONFIG = [
@@ -92,6 +93,11 @@ const addBattleLog = (message) => {
 const updateScoreboard = () => {
     playerHpEl.textContent = state.playerHp;
     botHpEl.textContent = state.botHp;
+
+    const accuracy = state.totalShots > 0
+        ? Math.round((state.totalHits / state.totalShots) * 100)
+        : 0;
+    accuracyEl.textContent = `Tembakan: ${state.totalShots} | Akurasi: ${accuracy}%`;
 };
 
 const showGameOverModal = (isPlayerWin) => {
@@ -171,10 +177,12 @@ boardBotEl.addEventListener('click', (event) => {
 
     state.botShots[r][c] = true;
     state.isPlayerTurn = false;
+    state.totalShots++;
 
     const targetShip = state.botMatrix[r][c];
     if (targetShip) {
         state.botHp--;
+        state.totalHits++;
         renderAttackEffect(cell, true);
         addBattleLog(`ANDA MENEMBAK (${r + 1}, ${c + 1}) -> HIT! Mengenai kapal musuh!`);
     } else {
@@ -202,7 +210,9 @@ const initGame = () => {
         playerHp: 11,
         botHp: 11,
         isPlayerTurn: true,
-        isGameOver: false
+        isGameOver: false,
+        totalShots: 0,
+        totalHits: 0
     };
 
     resultModalEl.classList.add('hidden');
